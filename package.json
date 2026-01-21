@@ -6,7 +6,11 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "e:amp": "amp threads continue $(cat amp.id)",
+    "e:z": "zellij -l nodedev",
+    "e:decap": "decap-server",
+    "e:note": "touch notes/$(date \"+%Y%m%d%H%M%S\").md"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.10",
