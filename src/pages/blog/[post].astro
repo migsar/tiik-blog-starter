@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+
+import BlogLayout from "~/layouts/BlogLayout.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+
+  return posts.map((post) => ({
+    params: { post: post.id },
+    props: { post },
+  }));
+}
+
+const DEFAULT_ALT_TEXT = 'Cover image';
+const { post } = Astro.props;
+const { data: { coverImage, coverAlt, coverCaption }} = post;
+const alt = coverAlt || DEFAULT_ALT_TEXT;
+const caption = coverCaption || DEFAULT_ALT_TEXT;
+const { Content } = await render(post);
+
+---
+
+<BlogLayout {...post.data}>
+  {coverImage && (<figure>
+    <Image src={coverImage} width="1024" height="768" alt={alt} />
+    <figcaption>{caption}</figcaption>
+  </figure>)}
+  <Content />
+</BlogLayout>

@@ -1,0 +1,95 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PostCard from '~/components/postCard.astro';
+import ConversationCard from '~/components/conversationCard.astro';
+import Breadcrumbs from '~/components/Breadcrumbs.astro';
+
+function sortByDate(a: any, b: any) {
+  const aDate = new Date(a.data.created);
+  const bDate = new Date(b.data.created);
+	
+	return bDate.valueOf() - aDate.valueOf();
+}
+
+function formatDate(date: string) {
+	return new Date(date).toLocaleDateString('es-MX', {
+		year: 'numeric',
+		month: 'long',
+		day: 'numeric'
+	});
+}
+
+const Classes = {
+	scrollContainer: 'space-y-3 h-96 md:h-[50vh] overflow-y-auto pr-4',
+};
+
+const seo = {
+	title: 'Blog por Migsar Navarro',
+	description: 'Este es mi blog, escribo de todo un poco, principalmente computación y cosas de la vida, ciclismo urbano, educación, y vida tranquila.',
+	og: {
+		image: 'http://www.migsar.com/favicon.svg',
+	},
+};
+const posts = await getCollection('posts');
+const conversations = await getCollection('conversations');
+const sortedPosts = posts.toSorted(sortByDate);
+const sortedConversations = conversations.toSorted(sortByDate);
+---
+<BaseLayout {...seo}>
+	<main class="max-w-7xl mx-auto px-6 py-6">
+		<Breadcrumbs 
+			items={[
+				{ label: 'Home', href: '/' },
+				{ label: 'Blog' }
+			]} 
+		/>
+		
+		<div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+			{/* Posts Section */}
+			<div>
+				<h2 class="text-2xl md:text-3xl font-semibold text-slate-800 mb-8 pb-4 border-b border-slate-200">
+					Posts
+				</h2>
+				<div class={Classes.scrollContainer}>
+					{sortedPosts.map(({ data, id }) => (
+						<PostCard 
+							title={data.title}
+							date={formatDate(data.created)}
+							id={id}
+						/>
+					))}
+				</div>
+
+				{sortedPosts.length === 0 && (
+					<div class="text-center py-8">
+						<p class="text-slate-500">No hay posts disponibles aún.</p>
+					</div>
+				)}
+			</div>
+
+			{/* Conversations Section */}
+			<div>
+				<h2 class="text-2xl md:text-3xl font-semibold text-slate-800 mb-8 pb-4 border-b border-slate-200">
+					AI Conversations
+				</h2>
+				<div class={Classes.scrollContainer}>
+					{sortedConversations.map(({ data, id }) => (
+						<ConversationCard 
+							title={data.title}
+							author={data.author}
+							description={data.description}
+							id={id}
+						/>
+					))}
+				</div>
+
+				{sortedConversations.length === 0 && (
+					<div class="text-center py-8">
+						<p class="text-slate-500">No conversations available yet.</p>
+					</div>
+				)}
+			</div>
+		</div>
+	</main>
+</BaseLayout>
