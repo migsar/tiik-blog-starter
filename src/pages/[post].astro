@@ -4,6 +4,8 @@ import { getCollection, render } from 'astro:content';
 
 import BlogPostLayout from '~/layouts/BlogPostLayout.astro';
 
+import 'katex/dist/katex.min.css';
+
 export async function getStaticPaths() {
   const posts = await getCollection('posts');
 
@@ -23,9 +25,15 @@ const { Content } = await render(post);
 ---
 
 <BlogPostLayout {...post.data}>
-  {coverImage && (<figure>
-    <Image src={coverImage} width="1024" height="768" alt={alt} />
-    <figcaption>{caption}</figcaption>
-  </figure>)}
-  <Content />
+  <article class="max-w-3xl mx-auto px-6 py-12">
+    {coverImage && (
+      <figure class="mb-12">
+        <Image src={coverImage} width="1024" height="768" alt={alt} class="w-full rounded-xl shadow-lg" />
+        {caption && <figcaption class="mt-3 text-center text-sm text-gray-500">{caption}</figcaption>}
+      </figure>
+    )}
+    <div class="prose prose-lg">
+      <Content />
+    </div>
+  </article>
 </BlogPostLayout>
