@@ -1,52 +1,56 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import PostCard from '~/components/PostCard.astro';
 
 function sortByDate(a: any, b: any) {
   const aDate = new Date(a.data.created);
   const bDate = new Date(b.data.created);
-	
-	return bDate.valueOf() - aDate.valueOf();
+  return bDate.valueOf() - aDate.valueOf();
 }
-
-function formatDate(date: string) {
-	return new Date(date).toLocaleDateString('es-MX', {
-		year: 'numeric',
-		month: 'long',
-		day: 'numeric'
-	});
-}
-
-const Classes = {
-	scrollContainer: 'space-y-3 h-96 md:h-[50vh] overflow-y-auto pr-4',
-};
 
 const posts = await getCollection('posts');
 const sortedPosts = posts.toSorted(sortByDate);
 ---
-<BaseLayout>
-	<main class="max-w-7xl mx-auto px-6 py-6">
-		
-		<div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
-			{/* Posts Section */}
-			<div>
-				<h2 class="text-2xl md:text-3xl font-semibold text-slate-800 mb-8 pb-4 border-b border-slate-200">
-					Posts
-				</h2>
-				<div class={Classes.scrollContainer}>
-					{sortedPosts.map(({ data, id }) => (
-						<h1>
-							{data.title} - {id}
-						</h1>
-					))}
-				</div>
 
-				{sortedPosts.length === 0 && (
-					<div class="text-center py-8">
-						<p class="text-slate-500">No hay posts disponibles aún.</p>
-					</div>
-				)}
-			</div>
-		</div>
-	</main>
+<BaseLayout title="Blog">
+  <section class="bg-gradient-to-b from-gray-50 to-white py-16 text-center">
+    <div class="max-w-3xl mx-auto px-6">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-indigo-600 bg-indigo-50 rounded-full mb-6">
+        Blog
+      </span>
+      <h1 class="text-3xl md:text-5xl font-extrabold text-gray-900 tracking-tight mb-4 leading-tight">Thoughts & Insights</h1>
+      <p class="text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">Exploring ideas, sharing experiences, and documenting the journey through code and beyond.</p>
+    </div>
+  </section>
+
+  <section class="py-12 md:py-16 px-6 pb-24">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex items-center justify-between mb-8 pb-4 border-b border-gray-200">
+        <h2 class="text-2xl font-bold text-gray-900">Latest Posts</h2>
+        <span class="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">{sortedPosts.length} articles</span>
+      </div>
+
+      {sortedPosts.length > 0 ? (
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {sortedPosts.map(({ data, id }) => (
+            <PostCard
+              title={data.title}
+              slug={id}
+              coverImage={data.coverImage}
+              author={data.author}
+              date={data.created}
+              description={data.description}
+              tags={data.tags}
+            />
+          ))}
+        </div>
+      ) : (
+        <div class="text-center py-16 px-8 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
+          <h3 class="text-lg font-semibold text-gray-700 mb-2">No posts yet</h3>
+          <p class="text-sm text-gray-500">Check back soon for new content!</p>
+        </div>
+      )}
+    </div>
+  </section>
 </BaseLayout>
