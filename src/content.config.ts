@@ -19,4 +19,5 @@ const postSchema = ({ image }) => (z.object({
 
 const posts = defineCollection({ loader: postLoader, schema: postSchema });
 
+export type Post = z.infer<typeof postSchema>;
 export const collections = { posts };

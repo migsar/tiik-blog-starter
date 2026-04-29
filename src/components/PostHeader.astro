@@ -1,0 +1,35 @@
+---
+interface Props {
+  title: string;
+  author?: string;
+  date: string;
+  tags?: string[];
+}
+
+const { title, author = "Anonymous", date, tags = [] } = Astro.props;
+
+const formattedDate = new Date(date).toLocaleDateString('es-MX', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+});
+---
+
+<header class="max-w-5xl mx-auto px-6 pt-12 pb-8">
+  <h1 class="text-3xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight mb-6 leading-tight">{title}</h1>
+  <div class="flex flex-wrap items-center gap-4 text-sm">
+    <div class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center text-sm font-semibold">{author.charAt(0).toUpperCase()}</div>
+      <span class="font-medium text-gray-700 dark:text-gray-300">{author}</span>
+    </div>
+    <span class="text-gray-300 dark:text-gray-600">•</span>
+    <time datetime={date} class="text-gray-500 dark:text-gray-400">{formattedDate}</time>
+  </div>
+  {tags.length > 0 && (
+    <div class="flex flex-wrap gap-2 mt-6">
+      {tags.map((tag) => (
+        <span class="px-3 py-1 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 rounded-full">{tag}</span>
+      ))}
+    </div>
+  )}
+</header>

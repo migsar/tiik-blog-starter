@@ -15,10 +15,11 @@
   "dependencies": {
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.1.10",
-    "astro": "^5.18.0",
+    "astro": "^6.1.10",
     "decap-cms-app": "3.11.0",
     "decap-server": "^3.5.0",
     "katex": "^0.16.45",
+    "nanostores": "^1.3.0",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
     "tailwindcss": "^4.1.18"

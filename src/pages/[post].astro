@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 
 import BlogPostLayout from '~/layouts/BlogPostLayout.astro';
+import PostHeader from '~/components/PostHeader.astro';
 
 import 'katex/dist/katex.min.css';
 
@@ -17,22 +18,23 @@ export async function getStaticPaths() {
 
 const DEFAULT_ALT_TEXT = 'Cover image';
 const { post } = Astro.props;
-const { data: { coverImage, coverAlt, coverCaption }} = post;
+const { data: { coverImage, coverAlt, coverCaption, title, author, created, tags }} = post;
 const alt = coverAlt || DEFAULT_ALT_TEXT;
 const caption = coverCaption || DEFAULT_ALT_TEXT;
 const { Content } = await render(post);
 
 ---
 
-<BlogPostLayout {...post.data}>
+<BlogPostLayout title={title}>
+  <PostHeader title={title} author={author} date={created} tags={tags} />
   <article class="max-w-3xl mx-auto px-6 py-12">
     {coverImage && (
       <figure class="mb-12">
         <Image src={coverImage} width="1024" height="768" alt={alt} class="w-full rounded-xl shadow-lg" />
-        {caption && <figcaption class="mt-3 text-center text-sm text-gray-500">{caption}</figcaption>}
+        {caption && <figcaption class="mt-3 text-center text-sm text-gray-500 dark:text-gray-400">{caption}</figcaption>}
       </figure>
     )}
-    <div class="prose prose-lg">
+    <div class="prose prose-lg dark:prose-invert">
       <Content />
     </div>
   </article>
