@@ -11,11 +11,7 @@ const { categories = ["All"] } = Astro.props;
     <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide py-4">
       {categories.map((category) => (
         <button
-          class:list={[
-            'tag-button',
-            'shrink-0 px-4 py-2 text-sm font-medium rounded-full border transition-all whitespace-nowrap',
-            'text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:text-gray-900 dark:hover:text-white hover:border-gray-300 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700',
-          ]}
+          class="tag-button shrink-0 px-4 py-2 text-sm font-medium rounded-full border transition-all whitespace-nowrap cursor-pointer text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:text-gray-900 dark:hover:text-white hover:border-gray-300 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
           data-tag={category}
         >
           {category}
