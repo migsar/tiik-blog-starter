@@ -1,0 +1,111 @@
+---
+interface Props {
+  totalPages: number;
+}
+
+const { totalPages: tp } = Astro.props;
+---
+
+{tp > 1 && (
+<nav class="flex items-center justify-center gap-2 mt-12" data-pagination data-total={String(tp)}>
+  <button
+    class="pagination-btn px-4 py-2 text-sm font-medium rounded-full border transition-all cursor-pointer text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+    data-action="prev"
+    disabled
+  >
+    Previous
+  </button>
+
+  <div class="pagination-pages flex items-center gap-1">
+  </div>
+
+  <button
+    class="pagination-btn px-4 py-2 text-sm font-medium rounded-full border transition-all cursor-pointer text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+    data-action="next"
+  >
+    Next
+  </button>
+</nav>
+)}
+
+<script>
+import { postFilters, setPage } from '~/stores/postFiltersStore';
+
+const totalPages = parseInt(document.querySelector('nav[data-pagination]')?.dataset.total || '1');
+
+function renderPagination() {
+  const { currentPage: current, pageLength } = postFilters.get();
+  const tp = totalPages;
+
+  if (tp <= 1) return;
+
+  const pagesContainer = document.querySelector('.pagination-pages');
+  const prevBtn = document.querySelector('[data-action="prev"]');
+  const nextBtn = document.querySelector('[data-action="next"]');
+
+  if (!pagesContainer || !prevBtn || !nextBtn) return;
+
+  prevBtn.disabled = current === 1;
+  nextBtn.disabled = current === tp;
+
+  pagesContainer.innerHTML = '';
+
+  let startPage = Math.max(1, current - 2);
+  let endPage = Math.min(tp, current + 2);
+
+  if (startPage > 1) {
+    addPageButton(pagesContainer, 1, current);
+    if (startPage > 2) {
+      addEllipsis(pagesContainer);
+    }
+  }
+
+  for (let i = startPage; i <= endPage; i++) {
+    addPageButton(pagesContainer, i, current);
+  }
+
+  if (endPage < tp) {
+    if (endPage < tp - 1) {
+      addEllipsis(pagesContainer);
+    }
+    addPageButton(pagesContainer, tp, current);
+  }
+}
+
+function addPageButton(container: Element, page: number, current: number) {
+  const btn = document.createElement('button');
+  btn.className = `pagination-page-btn w-10 h-10 text-sm font-medium rounded-full transition-all cursor-pointer ${
+    page === current
+      ? 'text-white bg-indigo-600 border-indigo-600'
+      : 'text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700'
+  } border`;
+  btn.textContent = String(page);
+  btn.dataset.page = String(page);
+  btn.addEventListener('click', () => setPage(page));
+  container.appendChild(btn);
+}
+
+function addEllipsis(container: Element) {
+  const span = document.createElement('span');
+  span.className = 'text-gray-400 dark:text-gray-500 px-2';
+  span.textContent = '...';
+  container.appendChild(span);
+}
+
+document.querySelector('[data-action="prev"]')?.addEventListener('click', () => {
+  const { currentPage: current } = postFilters.get();
+  if (current > 1) setPage(current - 1);
+});
+
+document.querySelector('[data-action="next"]')?.addEventListener('click', () => {
+  const { currentPage: current } = postFilters.get();
+  const tp = totalPages;
+  if (current < tp) setPage(current + 1);
+});
+
+postFilters.subscribe(() => {
+  renderPagination();
+});
+
+renderPagination();
+</script>

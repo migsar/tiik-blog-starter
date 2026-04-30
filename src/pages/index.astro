@@ -3,16 +3,18 @@ import { getCollection } from 'astro:content';
 
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import BlogNavigation from '~/components/BlogNavigation.astro';
-import PostFilters from '~/components/PostFilters.astro';
+import BlogPagination from '~/components/BlogPagination.astro';
 import PostCard from '~/components/PostCard.astro';
 
-import { setPosts } from '~/stores/postFiltersStore';
+import { DEFAULT_PAGE_LENGTH } from '~/stores/postFiltersStore';
 import { sortByDate } from '~/utils/sortByDate';
 import { getPostsTags } from '~/utils/getPostsTags';
 
 const posts = await getCollection('posts');
 const tags = getPostsTags(posts);
 const sortedPosts = posts.toSorted(sortByDate);
+const totalPostsCount = sortedPosts.length;
+const totalPagesCount = Math.ceil(totalPostsCount / DEFAULT_PAGE_LENGTH);
 
 ---
 
@@ -53,27 +55,37 @@ const sortedPosts = posts.toSorted(sortByDate);
           <p class="text-sm text-gray-500 dark:text-gray-400">Check back soon for new content!</p>
         </div>
       )}
+      <BlogPagination totalPages={totalPagesCount} />
     </div>
   </section>
 </BaseLayout>
 
 <script>
-  import { postFilters } from '~/stores/postFiltersStore';
+  import { postFilters, DEFAULT_PAGE_LENGTH } from '~/stores/postFiltersStore';
 
   function updateVisiblePosts() {
     const items = document.querySelectorAll('.post-item');
-    const { tags } = postFilters.get();
+    const { tags, currentPage } = postFilters.get();
     let visibleCount = 0;
+    let shownCount = 0;
+
+    const startIndex = (currentPage - 1) * DEFAULT_PAGE_LENGTH;
+    const endIndex = startIndex + DEFAULT_PAGE_LENGTH;
 
     items.forEach((item) => {
       const itemTags = (item as HTMLElement).dataset.tags || '';
       const postTags = itemTags ? itemTags.split(',').filter(Boolean) : [];
       
-      const shouldShow = tags.length === 0 || tags.every((tag) => postTags.includes(tag));
+      const matchesFilter = tags.length === 0 || tags.every((tag) => postTags.includes(tag));
       
-      if (shouldShow) {
-        (item as HTMLElement).style.display = '';
-        visibleCount++;
+      if (matchesFilter) {
+        if (shownCount >= startIndex && shownCount < endIndex) {
+          (item as HTMLElement).style.display = '';
+          visibleCount++;
+        } else {
+          (item as HTMLElement).style.display = 'none';
+        }
+        shownCount++;
       } else {
         (item as HTMLElement).style.display = 'none';
       }
