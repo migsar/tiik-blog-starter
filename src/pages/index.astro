@@ -60,28 +60,29 @@ const sortedPosts = posts.toSorted(sortByDate);
 <script>
   import { postFilters } from '~/stores/postFiltersStore';
 
-  postFilters.subscribe((tmp) => {
-    console.debug(tmp);
+  function updateVisiblePosts() {
+    const items = document.querySelectorAll('.post-item');
+    const { tags } = postFilters.get();
+    let visibleCount = 0;
+
+    items.forEach((item) => {
+      const itemTags = (item as HTMLElement).dataset.tags || '';
+      const postTags = itemTags ? itemTags.split(',').filter(Boolean) : [];
+      
+      const shouldShow = tags.length === 0 || tags.every((tag) => postTags.includes(tag));
+      
+      if (shouldShow) {
+        (item as HTMLElement).style.display = '';
+        visibleCount++;
+      } else {
+        (item as HTMLElement).style.display = 'none';
+      }
+    });
+  }
+
+  postFilters.subscribe(() => {
+    updateVisiblePosts();
   });
 
-//  function updateVisiblePosts() {
-//    const items = document.querySelectorAll('.post-item');
-//    const countEl = document.getElementById('post-count');
-//    let visibleCount = 0;
-
-//    items.forEach((item) => {
-//      const postId = item.getAttribute('data-post-id');
-//      if (filtered.includes(postId)) {
-//        (item as HTMLElement).style.display = '';
-//        visibleCount++;
-//      } else {
-//        (item as HTMLElement).style.display = 'none';
-//      }
-//    });
-
-//    if (countEl) {
-//      countEl.textContent = `${visibleCount} articles`;
-//    }
-//  }
-
+  updateVisiblePosts();
 </script>
