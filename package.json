@@ -15,7 +15,7 @@
   "dependencies": {
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.1.10",
-    "astro": "^6.1.10",
+    "astro": "^6.2.1",
     "decap-cms-app": "3.11.0",
     "decap-server": "^3.5.0",
     "katex": "^0.16.45",
